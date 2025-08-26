@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ขนาดยารักษาวัณโรคในเด็ก · TREAT & TPT</title>
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- PWA & Icons -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icon-32x32.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="icon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512x512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180x180.png">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>ขนาดยารักษาวัณโรคในเด็ก (Treatment & TPT)</h1>
+      <div></div>
+    </header>
+
+    <section class="card">
+      <div class="grid">
+        <div><label>น้ำหนัก (kg)</label><br><input id="weight" type="number" min="0" step="0.1" placeholder=""></div>
+        <div><label>อายุ (ปี)</label><br><input id="age" type="number" min="0" step="1" placeholder=""></div>
+        <div><label>โหมด</label>
+          <select id="mode">
+            <option value="TREAT" selected>การรักษา (First-line)</option>
+            <option value="TPT">การรักษาวัณโรคแฝง</option>
+          </select>
+        </div>
+        <div id="wrapDaysTreat"><label>จำนวนวัน (รักษา)</label><br><input id="daysTreat" type="number" min="0" step="1" placeholder=""></div>
+        <div id="wrapTptRx" class="hide"><label>สูตร TPT</label>
+          <select id="tptRx">
+            <option value="3HP (Weekly x 12)" selected>3HP (Weekly x 12) (weekly × 12)</option>
+            <option value="1HP">1HP (daily)</option>
+            <option value="1HR">1HR (daily)</option>
+            <option value="3-4HR">3–4HR (daily)</option>
+            <option value="3-4R">3–4R (daily)</option>
+            <option value="6-9H">6–9H (daily)</option>
+          </select>
+        </div>
+        <div id="wrapDaysTPT" class="hide"><label>จำนวนวัน (TPT)</label><br><input id="daysTPT" type="number" min="0" step="1" placeholder=""></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn" id="recalcBtn">คำนวณ</button>
+        <button class="btn ghost" id="clearBtn">ล้างค่า</button>
+      </div>
+    </section>
+
+    <!-- TREAT -->
+    <section class="card" id="treatCard">
+      <h3>การรักษา (First-line)</h3>
+      <div class="caption">จำนวนวันรักษา: <span class="badge" id="daysTreatBadge">—</span></div>
+
+      <h4>ตารางที่ 1: ช่วงขนาดยา (mg/day) ตามน้ำหนัก</h4>
+      <div class="table-wrap"><table id="treatRangeTbl">
+        <thead>
+          <tr>
+            <th>ยา</th><th>ช่วง (mg/kg/day)</th><th>Max (mg/day)</th>
+            <th>ต่ำสุด (mg/day)</th><th>สูงสุด (mg/day)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table></div>
+
+      <h4 style="margin-top:12px">ตารางที่ 2: เม็ด (mg/วัน) + ผสมน้ำต่อวัน</h4>
+      <div class="table-wrap"><table id="treatTabTbl">
+        <thead><tr>
+          <th>ยา (เม็ด)</th><th>ความแรง (mg)</th><th>หัก/เก็บ??</th>
+          <th class="tooltip" id="tipTreatTabs">คำแนะนำ mg/day ⓘ</th>
+          <th>mg/วัน</th><th>เม็ด/วัน</th><th>รวมวัน</th><th>เม็ดรวม</th>
+          <th>อัตราละลาย (mL/เม็ด)</th><th>mL/วัน</th><th>เม็ดที่ต้องละลาย/วัน</th><th>น้ำที่ผสม/วัน (mL)</th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+
+      <h4 style="margin-top:12px">ตารางที่ 3: ยาน้ำ (mg/วัน)</h4>
+      <div class="table-wrap"><table id="treatLiqTbl">
+        <thead><tr>
+          <th>ยา (น้ำ)</th><th>ความเข้มข้น (mg/mL)</th><th>บรรจุ (mL)</th>
+          <th class="tooltip" id="tipTreatLiq">คำแนะนำ mg/day ⓘ</th>
+          <th>mg/วัน</th><th>mL/วัน</th><th>mL รวม</th><th>จำนวนขวด</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+
+      <h4 style="margin-top:12px">สรุปสำหรับบุคลากร (Treatment)</h4>
+      <div class="table-wrap"><button id="btnPrintTreat" class="btn">พิมพ์สรุปสำหรับบุคลากร (Treatment)</button>
+<table id="treatSumTbl">
+        <thead><tr><th>ชื่อยา</th><th>ขนาดต่อวัน</th><th>รวม (ทั้งคอร์ส)</th><th>คำอธิบาย</th></tr></thead>
+        <tbody><tr><td colspan="4" style="color:#6b7280">— ยังไม่มีรายการ —</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <!-- TPT -->
+    <section class="card hide" id="tptCard">
+      <h3>การรักษาวัณโรคแฝง</h3>
+      <div class="caption">โดสรวม (TPT): <span class="badge" id="dosesBadge">—</span></div>
+
+      <h4>TPT – เม็ด (ใส่ mg/โดส) + ผสมน้ำต่อโดส</h4>
+      <div class="table-wrap"><table id="tptTabTbl">
+        <thead><tr>
+          <th>ยา (เม็ด)</th><th>ความแรง (mg)</th><th>หัก/เก็บ??</th>
+          <th class="tooltip" id="tipTabs">คำแนะนำ mg/โดส ⓘ</th>
+          <th>ใส่ mg/โดส</th><th>เม็ด/โดส</th><th>โดสรวม</th><th>เม็ดรวม</th>
+          <th>อัตราละลาย (mL/เม็ด)</th><th>mL/โดส</th><th>เม็ดที่ต้องละลาย/โดส</th><th>น้ำที่ผสม/โดส (mL)</th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+
+      <h4 style="margin-top:12px">TPT – ยาน้ำ (ใส่ mg/โดส)</h4>
+      <div class="table-wrap"><table id="tptLiqTbl">
+        <thead><tr>
+          <th>ยา (น้ำ)</th><th>ความเข้มข้น (mg/mL)</th><th>บรรจุ (mL)</th>
+          <th class="tooltip" id="tipLiq">คำแนะนำ mg/โดส ⓘ</th>
+          <th>ใส่ mg/โดส</th><th>mL/โดส</th><th>mL รวม</th><th>จำนวนขวด</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+
+      <h4 style="margin-top:12px">สรุปสำหรับบุคลากร (TPT)</h4>
+      <div class="table-wrap"><button id="btnPrintTPT" class="btn">พิมพ์สรุปสำหรับบุคลากร (TPT)</button>
+<table id="tptSumTbl">
+        <thead><tr><th>ชื่อยา</th><th>ขนาดต่อโดส</th><th>รวม (ทั้งคอร์ส)</th><th>คำอธิบาย</th></tr></thead>
+        <tbody><tr><td colspan="4" style="color:#6b7280">— ยังไม่มีรายการ —</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <footer class="footer">© 2025 ภก.กันตพงศ์ วงศ์เอนกเกษม · โรงพยาบาลนพรัตนราชธานี</footer>
+  </main>
+  <script src="app.js"></script>
+
+<div id="popoverTip" class="popover hide"></div>
+<script src="assets/tpt_patch_v3h.js"></script>
+</body>
+</html>

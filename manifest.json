@@ -1,0 +1,25 @@
+{
+  "name": "TB Pediatric Dosing",
+  "short_name": "TB-Ped",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8f7ea",
+  "theme_color": "#4da3ff",
+  "icons": [
+    {
+      "src": "icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    }
+  ]
+}
